@@ -2,6 +2,7 @@
 
 - [Home](Home)
 - [Installation](Installation)
+- [Steam Deck](Steam-Deck)
 - [Mods](Mods)
 - [Writing Mods](Writing-Mods)
 - [Releasing](Releasing)
