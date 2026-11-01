@@ -26,11 +26,50 @@ Modding support for Solar2D Games
 
 # Introduction
 
-This Project aims to add mod support to [Coromon](https://store.steampowered.com/app/1218210/Coromon/) but is implemented in such a way that it should also work for other Solar2D Games.
+chalchiu adds mod support to [Coromon](https://store.steampowered.com/app/1218210/Coromon/), and should also work for
+other Solar2D games. This fork supports **Coromon v1.5.4**.
 
-The [wiki](https://github.com/zreezy/chalchiu-coromon/wiki) has everything in this README plus the full game reference, in an easier to browse format.
+📖 **[Wiki](Home)**: full install guide, every mod and its settings, writing your own mods, and a reference
+of the game's code. The same pages are in [docs](https://github.com/zreezy/chalchiu-coromon/tree/main/docs) in this repository.
 
-## Pages
+# Usage
+
+1. Check your game version in **Settings → General → App version** (bottom of the list). It should be **v1.5.4**.
+2. Download the zip from the [latest release](https://github.com/zreezy/chalchiu-coromon/releases/latest).
+3. Unzip everything into your game folder, next to `coromon.exe`
+   (Steam: right-click Coromon → **Manage** → **Browse local files**).
+4. Start the game. The window title shows the chalchiu version, and the **Loaded Mods** list opens.
+
+To **update**, unzip a new release over the old files. Your mod settings are kept. To **remove** chalchiu, delete
+`iphlpapi.dll` and the `mods` folder. More detail and troubleshooting: [Installation](Installation).
+
+# Mods
+
+| Mod | What it does |
+|---|---|
+| **Mod Info** | Lists the installed mods and lets you change their settings in-game (title screen **Mods** button) |
+| **Coromon Trainer** | Hotkeys for game speed, noclip, catch all, skipping battles, maxing your squad, gold, items and more |
+| **Potent Alert** | Notification and sound when a potent or perfect Coromon appears |
+| **XP & Gold Boost** | Multiplies battle XP (2x by default) and trainer gold. No effect online |
+| **Text Speed+** | Dialogue text faster than the game's 3x maximum (6x by default) |
+| **Area Encounter Info** | Press `numPad0` to see which Coromon live in your current area |
+
+Every setting and hotkey can be changed in-game: **Mods** → select a mod → **Settings**. Changes save automatically.
+Default keys, settings and screenshots: [Mods](Mods).
+
+# For Modders
+
+A mod is a folder in `mods` with an `init.lua`. chalchiu gives mods `hooks`, `detour`, `settings` and `hotkeys`, and
+the wiki has a generated reference of every game module, function and setting per game version.
+See [Writing Mods](Writing-Mods) and the [Game Reference](Game-Reference).
+
+# Releasing
+
+Bump the version in [CMakeLists.txt](https://github.com/zreezy/chalchiu-coromon/blob/main/CMakeLists.txt), add a matching section to [CHANGELOG.md](https://github.com/zreezy/chalchiu-coromon/blob/main/CHANGELOG.md) and push
+to `main`. GitHub Actions builds, tests and publishes the release. Details, including updating the wiki:
+[Releasing](Releasing).
+
+# Pages
 
 - [Installation](Installation)
 - [Mods](Mods)

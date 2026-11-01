@@ -1,117 +1,58 @@
 # Writing Mods
 
-## Example Mods
+chalchiu loads Lua mods into Coromon (and should work for other Solar2D games). The mods in
+[scripts/coromon](https://github.com/zreezy/chalchiu-coromon/tree/main/scripts/coromon) are good examples to start from.
 
-You can find some example mods in the [scripts](https://github.com/zreezy/chalchiu-coromon/tree/main/scripts) folder.  
+## Getting started
 
-A `debug` mod is also included, which will dump all modules loaded by the game into the log.  
-This is especially useful when you don't want to unpack the precompiled lua scripts the game uses, as just having information on the game modules is often enough to get started.
-
-## Writing a Mod
-
-Creating a mod is fairly simple.  
-All you need to do is create a folder for your mod and place an `init.lua` inside of it.
-
-The `init.lua` **is the only file that is explicitly loaded** by chalchiu.  
-You can however use `require` to load any files from the same directory your mod resides in.
-
-You are expected to return a table containing some information about your mod from your `init.lua`.
-
-<table>
-<tr>
-<td>(Example) init.lua</td>
-</tr>
-<tr>
-<td>
+1. Create a folder in the game's `mods` folder, e.g. `mods/my_mod`.
+2. Add an `init.lua`. It's the only file chalchiu loads; use `require` to load other files from your mod's folder.
+3. Return a table describing your mod:
 
 ```lua
-require("hooks") -- Will load the `hooks.lua` residing in the same directory
+require("hooks") -- loads hooks.lua from the same folder
 
 return {
-  name        = 'Name', -- The name of your mod
-  author      = '....', -- Who wrote the mod?
-  version     = '....', -- Current version of your mod
-  description = '....', -- The description of your mod
+  name        = 'My Mod',
+  author      = 'You',
+  version     = 'v1.0',
+  description = 'One or two sentences.', -- keep it short, it's shown in Mod Info
 }
 ```
 
-</td>
-</tr>
-</table>
+To find out which game modules exist, use the [game reference](Game-Reference) or copy the `debug` mod from the
+release's `optional` folder into `mods`: it writes every module the game loads to `chalchiu.log`.
 
-## Utilities
+## Hooks
 
-There are some utilities you can use from within your mod.
-
-### Hooks
-
-Hooks are an essential part of mods, as they allow you to modify modules loaded by the game as well as allowing you to dictate when a certain piece of code is run.
-
-Hooks in chalchiu allow you to intercept lua `require` calls, which allows you to e.g. modify the original table and replace certain game logic with your own.
-
-All you need is the name of a `module` you want to hook. _(To get a list of modules you can use the [debug mod](https://github.com/zreezy/chalchiu-coromon/tree/main/scripts/debug))_
-
-<table>
-<tr>
-<td>Registering a hook</td>
-</tr>
-<tr>
-<td>
+`hooks.add` lets you change a game module when it's loaded (`require`d). The function gets the module's table, which
+you can change freely. If the game has already loaded the module, the hook runs immediately. Each hook runs once.
 
 ```lua
 hooks.add("module.to.hook", function(table)
-  -- `table` is the original table that would've been returned
-
-  -- You can now fully alter the table, and e.g. overwrite some function:
-  table["max"] = table["min"]
+  table["max"] = table["min"] -- e.g. replace a function
 end)
 ```
 
-</td>
-</tr>
-</table>
+## Detours
 
-### Detours
-
-The `detour` function allows you place a detour on any lua function and is often used together with [hooks](#hooks).
-
-Detours can be useful for many things, e.g. modifying the players money when a save game is loaded.
-
-<table>
-<tr>
-<td>Example Detour</td>
-</tr>
-<tr>
-<td>
+`detour` wraps a function, so your code runs instead of it and can call the original. Usually used inside a hook.
 
 ```lua
 hooks.add("classes.localPlayer", function(table)
   detour(table, "getMoney", function(original, self, ...)
-    -- `original` refers to the "original" (i.e. non detoured version) of the function
-    local originalMoney = original(self, ...)
-    return originalMoney * 1000
+    return original(self, ...) * 1000
   end)
 end)
 ```
 
-</td>
-</tr>
-</table>
+## Settings
 
-### Settings
-
-`settings.define` declares your mod's settings. Values are loaded from `mods/<your mod>/settings.lua` (if it exists),
+`settings.define` declares your mod's settings. Values are loaded from `mods/<your mod>/settings.lua` if it exists,
 saved whenever they change, and shown on your mod's settings page in Mod Info.
 
-Supported types: `boolean`, `number` (`min`, `max`, `step`), `choice` (`options`), `key` (a key name, for hotkeys)
-and `string` (file only). `label` and `description` are shown in-game.
-
-<table>
-<tr>
-<td>Defining settings</td>
-</tr>
-<tr>
-<td>
+Types: `boolean`, `number` (`min`, `max`, `step`), `choice` (`options`), `key` (a key name, for hotkeys) and `string`
+(settings file only). `label` and `description` are shown in-game.
 
 ```lua
 local config = settings.define({
@@ -121,26 +62,15 @@ local config = settings.define({
   { key = "hotkey", label = "Key: Do the thing", type = "key", default = "numPad5" },
 })
 
-print(config.multiplier)      -- current value
-config:set("sound", false)    -- validated and saved
+print(config.multiplier)    -- current value
+config:set("sound", false)  -- validated and saved
 config:onChange(function(key, value) end)
 ```
 
-</td>
-</tr>
-</table>
-
-### Hotkeys
+## Hotkeys
 
 `hotkeys.add` runs a function when a key is pressed. Pass a function instead of a key name to read the key from your
-settings on every press, so rebinding in Mod Info works immediately.
-
-<table>
-<tr>
-<td>Registering a hotkey</td>
-</tr>
-<tr>
-<td>
+settings on every press, so rebinding it in Mod Info works immediately.
 
 ```lua
 hotkeys.add(function() return config.hotkey end, function()
@@ -148,38 +78,34 @@ hotkeys.add(function() return config.hotkey end, function()
 end, "Do the thing")
 ```
 
-</td>
-</tr>
-</table>
+## Globals
 
-### Game reference
-
-[docs/game](Game-Reference) lists every game module, its functions (with parameter names) and settings, plus all globals,
-for each supported game version. Run `python tools/gamedocs/gamedocs.py check scripts/coromon --version <version>`
-to find references to modules or settings that no longer exist, and `lua5.1 tests/run.lua` to run the offline tests.
-
-Hooks registered for a module the game has already loaded are applied immediately.
-
-### Globals
-
-Every mod is loaded in its own lua environment, thus it does not have write access to the global lua table.  
-
-If you need explicit write access to the global table, you can use the `globals` variable, which refers to the global lua table used by the game.
-
-> Most of the time you will not need this, however this can sometimes be useful, e.g. when you want to require one of the games files.
-
-<table>
-<tr>
-<td>Simple Demonstration</td>
-</tr>
-<tr>
-<td>
+Each mod runs in its own Lua environment and can't write to the game's globals directly. `globals` is the game's
+global table, for when you need it, e.g. to `require` one of the game's files:
 
 ```lua
-local not_math = require("math") -- This will fail as it will look for a `math.lua` inside of your mod!
-local math = globals.require("math") -- This will load the same math as used by the game
+local not_math = require("math")         -- fails: looks for math.lua in your mod's folder
+local math     = globals.require("math") -- the game's math
 ```
 
-</td>
-</tr>
-</table>
+## Game reference and checks
+
+[docs/game](Game-Reference) lists every game module, its functions (with parameter names) and settings, plus all
+globals, for each supported game version.
+
+- `python tools/gamedocs/gamedocs.py check scripts/coromon --version <version>` finds references to modules or
+  settings that no longer exist in that version.
+- `lua5.1 tests/run.lua .` runs the offline tests for the loader runtime and the included mods.
+
+## Building
+
+chalchiu is a 32-bit Windows DLL (`iphlpapi.dll`) built with CMake and [llvm-mingw](https://github.com/mstorsjo/llvm-mingw)
+(or MinGW-w64):
+
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_TOOLCHAIN_FILE=cmake/toolchain.cmake
+cmake --build build -j
+```
+
+[.github/workflows/build.yml](https://github.com/zreezy/chalchiu-coromon/blob/main/.github/workflows/build.yml) shows the full CI build. See [Releasing](Releasing)
+for publishing a release.

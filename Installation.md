@@ -1,33 +1,55 @@
 # Installation
 
-The installation of chalchiu is fairly simple:
+## Install
 
-* Check your game version: in Coromon, open **Settings → General** and scroll to **App version** at the bottom.
-  This release supports **v1.5.4**; on other versions some mods may not work.
+1. **Check your game version.** In Coromon, open **Settings → General** and scroll to **App version** at the bottom.
+   The latest release supports **v1.5.4**. On other versions some mods may not work.
 
-  ![Where to find the game version: Settings, General, App version](https://raw.githubusercontent.com/zreezy/chalchiu-coromon/main/assets/game_version_settings.jpg)
+   ![Where to find the game version: Settings, General, App version](https://raw.githubusercontent.com/zreezy/chalchiu-coromon/main/assets/game_version_settings.jpg)
 
-* Locate your Game Folder
-  > e.g. `C:/Program Files (x86)/Steam/steamapps/common/Coromon/` (Steam: right-click Coromon → Manage → Browse local files)
+2. **Find your game folder**, the one with `coromon.exe` in it.
+   - Steam: right-click Coromon → **Manage** → **Browse local files**
+     (usually `C:\Program Files (x86)\Steam\steamapps\common\Coromon`).
+   - GOG: usually `C:\GOG Games\Coromon`.
 
-* Download the zip file from the latest [Release](https://github.com/zreezy/chalchiu-coromon/releases/latest) and unpack all files into the game directory
-  * Your Game Folder should now roughly look like this
-    > Please note that some files have been omitted
-    ```
-    📂 C:/GOG Games/Coromon
-    ├── coromon.exe
-    ├── CoronaLabs.Corona.Native.dll
-    ├── corona-plugins
-    ├── iphlpapi.dll
-    ├── libeay32.dll
-    ├── lua.dll
-    ├── mods
-    ├── ...
-    ```
-* Start the Game, the following things should happen:
-  * A Log File named `chalchiu.log` is created
-  * A Folder named `mods` is created in the game directory
-  * Your Game Window Title includes information about the loaded mods
+3. **Download** the zip from the [latest release](https://github.com/zreezy/chalchiu-coromon/releases/latest) and unzip
+   everything into the game folder. It should then look roughly like this (some files left out):
 
-* Updating: unzip the new release over the old files, replacing `iphlpapi.dll` and the mod files. Your mod settings
-  (`mods/<mod>/settings.lua`) are not in the zip, so they are kept. If the changelog says a mod was removed, delete its folder.
+   ```
+   📂 Coromon
+   ├── coromon.exe
+   ├── CoronaLabs.Corona.Native.dll
+   ├── iphlpapi.dll      <- chalchiu
+   ├── lua.dll
+   ├── mods              <- the mods
+   ├── optional          <- extra mods you can copy into mods (e.g. debug)
+   ├── ...
+   ```
+
+4. **Start the game.** You should see:
+   - a `chalchiu.log` file in the game folder,
+   - the chalchiu version and the number of loaded mods in the window title,
+   - the **Loaded Mods** list on startup (you can turn this off in Mod Info's settings).
+
+Back up your saves before using mods, and see the warning in the [README](Home) about reporting issues.
+
+## Update
+
+Unzip the new release over the old files and replace them when asked. Your mod settings
+(`mods/<mod>/settings.lua`) are not in the zip, so they are kept. If the [changelog](https://github.com/zreezy/chalchiu-coromon/blob/main/CHANGELOG.md) says a mod was
+removed, delete its folder from `mods`.
+
+## Remove
+
+- **One mod:** delete its folder from `mods`.
+- **Everything:** delete `iphlpapi.dll`, `mods`, `optional` and `chalchiu.log` from the game folder. Without
+  `iphlpapi.dll` the game runs unmodded.
+
+## Troubleshooting
+
+- **Nothing changes when the game starts** (no `chalchiu.log`, no version in the window title): `iphlpapi.dll` is
+  not next to `coromon.exe`. Check that you unzipped into the right folder, not into a subfolder.
+- **A mod doesn't show up or doesn't work:** open `chalchiu.log`. A mod that fails to load is skipped and the error
+  is written there, the other mods still load.
+- **The game crashes:** the log ends with the module and offset of the crash. Please
+  [open an issue](https://github.com/zreezy/chalchiu-coromon/issues/new) with your game version and `chalchiu.log`.
